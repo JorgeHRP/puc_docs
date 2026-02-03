@@ -1,0 +1,632 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<style>
+    .dashboard-container {
+        min-height: 100vh;
+        background: var(--bg-main);
+    }
+    
+    /* Header */
+    .header {
+        background: white;
+        box-shadow: var(--shadow-sm);
+        position: sticky;
+        top: 0;
+        z-index: 100;
+    }
+    
+    .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 20px 0;
+    }
+    
+    .logo-section {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .logo-mini {
+        width: 48px;
+        height: 48px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+    }
+    
+    .logo-mini i {
+        font-size: 24px;
+        color: white;
+    }
+    
+    .logo-text {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .logo-text h1 {
+        font-family: var(--font-display);
+        font-size: 24px;
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+    
+    .logo-text p {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    .user-section {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .user-info {
+        text-align: right;
+    }
+    
+    .user-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0;
+        font-size: 14px;
+    }
+    
+    .user-role {
+        font-size: 12px;
+        color: var(--text-secondary);
+        margin: 0;
+    }
+    
+    /* Main Content */
+    .main-content {
+        padding: 40px 0;
+    }
+    
+    .page-header {
+        margin-bottom: 32px;
+        animation: fadeIn 0.6s ease-out;
+    }
+    
+    .page-title {
+        font-family: var(--font-display);
+        font-size: 36px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .page-description {
+        font-size: 16px;
+        color: var(--text-secondary);
+    }
+    
+    /* Progress Card */
+    .progress-card {
+        background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+        border-radius: var(--border-radius);
+        padding: 32px;
+        margin-bottom: 32px;
+        color: white;
+        box-shadow: var(--shadow-lg);
+        animation: fadeIn 0.6s ease-out 0.1s backwards;
+    }
+    
+    .progress-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+    
+    .progress-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin: 0;
+    }
+    
+    .progress-percentage {
+        font-size: 32px;
+        font-weight: 700;
+    }
+    
+    .progress-bar-container {
+        background: rgba(255, 255, 255, 0.2);
+        height: 12px;
+        border-radius: 6px;
+        overflow: hidden;
+    }
+    
+    .progress-bar {
+        height: 100%;
+        background: linear-gradient(90deg, var(--accent) 0%, var(--accent-hover) 100%);
+        border-radius: 6px;
+        transition: width 1s ease-out;
+        box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+    }
+    
+    /* Documents Grid */
+    .documents-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+        gap: 24px;
+        margin-bottom: 40px;
+    }
+    
+    .document-card {
+        background: white;
+        border-radius: var(--border-radius);
+        padding: 28px;
+        box-shadow: var(--shadow-md);
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        animation: fadeIn 0.6s ease-out backwards;
+    }
+    
+    .document-card:nth-child(1) { animation-delay: 0.1s; }
+    .document-card:nth-child(2) { animation-delay: 0.2s; }
+    .document-card:nth-child(3) { animation-delay: 0.3s; }
+    .document-card:nth-child(4) { animation-delay: 0.4s; }
+    .document-card:nth-child(5) { animation-delay: 0.5s; }
+    
+    .document-card:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-xl);
+    }
+    
+    .document-card.status-pending {
+        border-color: var(--border-color);
+    }
+    
+    .document-card.status-analyzing {
+        border-color: var(--info);
+        background: linear-gradient(to bottom, rgba(59, 130, 246, 0.03) 0%, white 100%);
+    }
+    
+    .document-card.status-rejected {
+        border-color: var(--danger);
+        background: linear-gradient(to bottom, rgba(239, 68, 68, 0.03) 0%, white 100%);
+    }
+    
+    .document-card.status-approved {
+        border-color: var(--success);
+        background: linear-gradient(to bottom, rgba(16, 185, 129, 0.03) 0%, white 100%);
+    }
+    
+    .document-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+    }
+    
+    .document-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .document-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+    
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .status-badge.pending {
+        background: rgba(148, 163, 184, 0.15);
+        color: var(--text-secondary);
+    }
+    
+    .status-badge.analyzing {
+        background: rgba(59, 130, 246, 0.15);
+        color: var(--info);
+    }
+    
+    .status-badge.rejected {
+        background: rgba(239, 68, 68, 0.15);
+        color: var(--danger);
+    }
+    
+    .status-badge.approved {
+        background: rgba(16, 185, 129, 0.15);
+        color: var(--success);
+    }
+    
+    .upload-area {
+        border: 2px dashed var(--border-color);
+        border-radius: 12px;
+        padding: 24px;
+        text-align: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .upload-area:hover {
+        border-color: var(--accent);
+        background: rgba(245, 158, 11, 0.03);
+    }
+    
+    .upload-area.dragover {
+        border-color: var(--accent);
+        background: rgba(245, 158, 11, 0.1);
+        transform: scale(1.02);
+    }
+    
+    .upload-icon {
+        width: 64px;
+        height: 64px;
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(217, 119, 6, 0.1) 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 16px;
+    }
+    
+    .upload-icon i {
+        font-size: 28px;
+        color: var(--accent);
+    }
+    
+    .upload-text {
+        font-size: 14px;
+        color: var(--text-secondary);
+        margin-bottom: 16px;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    .upload-btn {
+        width: 100%;
+        margin-top: 16px;
+    }
+    
+    .file-info {
+        background: var(--bg-hover);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-top: 12px;
+        font-size: 13px;
+        color: var(--text-secondary);
+        text-align: left;
+    }
+    
+    /* Loading State */
+    .uploading .upload-area {
+        pointer-events: none;
+        opacity: 0.6;
+    }
+    
+    .uploading .upload-icon {
+        animation: pulse 1.5s ease-in-out infinite;
+    }
+    
+    /* Responsividade */
+    @media (max-width: 1024px) {
+        .documents-grid {
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+        }
+    }
+    
+    @media (max-width: 768px) {
+        .documents-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .header-content {
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+        }
+        
+        .user-info {
+            text-align: center;
+        }
+        
+        .page-title {
+            font-size: 28px;
+        }
+        
+        .progress-card {
+            padding: 24px;
+        }
+        
+        .document-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="logo-section">
+                    <div class="logo-mini">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <div class="logo-text">
+                        <h1>PUC Docs</h1>
+                        <p>Sistema de Documentos</p>
+                    </div>
+                </div>
+                
+                <div class="user-section">
+                    <div class="user-info">
+                        <p class="user-name"><i class="fas fa-user-circle"></i> {{ username }}</p>
+                        <p class="user-role">Aluno</p>
+                    </div>
+                    <a href="/logout" class="btn btn-danger" style="padding: 10px 20px;">
+                        <i class="fas fa-sign-out-alt"></i>
+                        Sair
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2 class="page-title">Envio de Documentos</h2>
+                <p class="page-description">Faça o upload de todos os documentos necessários para sua matrícula</p>
+            </div>
+            
+            <!-- Progress Card -->
+            <div class="progress-card">
+                <div class="progress-header">
+                    <h3 class="progress-title">Progresso de Envio</h3>
+                    <span class="progress-percentage" id="progressPercentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                </div>
+            </div>
+            
+            <!-- Documents Grid -->
+            <div class="documents-grid" id="documentsGrid">
+                <!-- Os cards serão gerados dinamicamente -->
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const documentTypes = {{ document_types|tojson }};
+    let documentsStatus = {};
+    
+    const documentIcons = {
+        'historico_escolar': { icon: 'fa-file-alt', color: '#3B82F6' },
+        'comprovante_matricula': { icon: 'fa-id-card', color: '#10B981' },
+        'certificado_horas': { icon: 'fa-certificate', color: '#F59E0B' },
+        'termo_compromisso': { icon: 'fa-file-signature', color: '#8B5CF6' },
+        'trabalho_conclusao': { icon: 'fa-graduation-cap', color: '#EF4444' }
+    };
+    
+    // Carregar status dos documentos
+    async function loadDocumentsStatus() {
+        try {
+            const data = await fetchAPI('/api/documents/status');
+            documentsStatus = data.documents;
+            renderDocuments();
+            updateProgress();
+        } catch (error) {
+            showNotification('Erro ao carregar documentos', 'error');
+        }
+    }
+    
+    // Renderizar documentos
+    function renderDocuments() {
+        const grid = document.getElementById('documentsGrid');
+        grid.innerHTML = '';
+        
+        Object.keys(documentTypes).forEach(docType => {
+            const status = documentsStatus[docType] || { status: null, status_text: 'Pendente', status_class: 'pending' };
+            const iconData = documentIcons[docType];
+            
+            const card = document.createElement('div');
+            card.className = `document-card status-${status.status_class}`;
+            card.id = `card-${docType}`;
+            
+            card.innerHTML = `
+                <div class="document-header">
+                    <div>
+                        <div class="document-title">
+                            <div class="document-icon" style="background: ${iconData.color}20; color: ${iconData.color}">
+                                <i class="fas ${iconData.icon}"></i>
+                            </div>
+                            <span>${documentTypes[docType]}</span>
+                        </div>
+                    </div>
+                    <span class="status-badge ${status.status_class}">
+                        <i class="fas ${getStatusIcon(status.status_class)}"></i>
+                        ${status.status_text}
+                    </span>
+                </div>
+                
+                <div class="upload-area ${status.status === '3' ? 'disabled' : ''}" id="upload-${docType}" data-doc-type="${docType}" style="${status.status === '3' ? 'pointer-events: none; opacity: 0.6;' : ''}">
+                    <div class="upload-icon">
+                        <i class="fas ${status.status === '3' ? 'fa-check-circle' : 'fa-cloud-upload-alt'}"></i>
+                    </div>
+                    <p class="upload-text">
+                        ${status.status === '3' ? 'Documento aceito com sucesso!' : 'Arraste o arquivo ou clique para selecionar'}
+                    </p>
+                    ${status.status !== '3' ? `
+                    <p class="upload-text" style="font-size: 12px; margin-top: -8px;">
+                        Formatos: PDF, DOC, DOCX, JPG, PNG (máx. 10MB)
+                    </p>
+                    ` : ''}
+                    <input type="file" class="file-input" id="file-${docType}" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" ${status.status === '3' ? 'disabled' : ''}>
+                    <button class="btn ${status.status === '3' ? 'btn-primary' : 'btn-accent'} upload-btn" 
+                            onclick="${status.status === '3' ? '' : `document.getElementById('file-${docType}').click()`}"
+                            ${status.status === '3' ? 'disabled' : ''}>
+                        <i class="fas ${status.status === '3' ? 'fa-check' : 'fa-upload'}"></i>
+                        ${status.status === '2' ? 'Reenviar Documento' : status.status === '3' ? 'Documento Aceito' : 'Selecionar Arquivo'}
+                    </button>
+                </div>
+            `;
+            
+            grid.appendChild(card);
+            
+            // Adicionar eventos
+            setupUploadEvents(docType);
+        });
+    }
+    
+    // Configurar eventos de upload
+    function setupUploadEvents(docType) {
+        const uploadArea = document.getElementById(`upload-${docType}`);
+        const fileInput = document.getElementById(`file-${docType}`);
+        
+        // Se o documento já foi aceito, não adicionar eventos
+        const status = documentsStatus[docType];
+        if (status && status.status === '3') {
+            return;
+        }
+        
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFileUpload(docType, files[0]);
+            }
+        });
+        
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            const files = e.target.files;
+            if (files.length > 0) {
+                handleFileUpload(docType, files[0]);
+            }
+        });
+    }
+    
+    // Upload de arquivo
+    async function handleFileUpload(docType, file) {
+        // Validar tamanho
+        if (file.size > 10 * 1024 * 1024) {
+            showNotification('Arquivo muito grande. Tamanho máximo: 10MB', 'error');
+            return;
+        }
+        
+        // Validar tipo
+        const validTypes = ['.pdf', '.doc', '.docx', '.jpg', '.jpeg', '.png'];
+        const fileExt = '.' + file.name.split('.').pop().toLowerCase();
+        if (!validTypes.includes(fileExt)) {
+            showNotification('Tipo de arquivo não permitido', 'error');
+            return;
+        }
+        
+        const card = document.getElementById(`card-${docType}`);
+        card.classList.add('uploading');
+        
+        const formData = new FormData();
+        formData.append('file', file);
+        formData.append('document_type', docType);
+        
+        try {
+            const response = await fetch('/api/documents/upload', {
+                method: 'POST',
+                body: formData
+            });
+            
+            const data = await response.json();
+            
+            if (!response.ok) {
+                throw new Error(data.message || 'Erro ao enviar documento');
+            }
+            
+            showNotification(data.message, 'success');
+            
+            // Recarregar status
+            await loadDocumentsStatus();
+            
+        } catch (error) {
+            showNotification(error.message, 'error');
+        } finally {
+            card.classList.remove('uploading');
+        }
+    }
+    
+    // Atualizar barra de progresso
+    function updateProgress() {
+        const total = Object.keys(documentTypes).length;
+        // Considera completo: em análise (1) ou aceito (3)
+        const completed = Object.values(documentsStatus).filter(doc => 
+            doc.status === '1' || doc.status === '3'
+        ).length;
+        const percentage = Math.round((completed / total) * 100);
+        
+        document.getElementById('progressPercentage').textContent = `${percentage}%`;
+        document.getElementById('progressBar').style.width = `${percentage}%`;
+    }
+    
+    // Ícone do status
+    function getStatusIcon(statusClass) {
+        const icons = {
+            'pending': 'fa-clock',
+            'analyzing': 'fa-spinner fa-spin',
+            'rejected': 'fa-times-circle',
+            'approved': 'fa-check-circle'
+        };
+        return icons[statusClass] || 'fa-clock';
+    }
+    
+    // Carregar ao iniciar
+    loadDocumentsStatus();
+    
+    // Atualizar a cada 30 segundos
+    setInterval(loadDocumentsStatus, 30000);
+</script>
+{% endblock %}

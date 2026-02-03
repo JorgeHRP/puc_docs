@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+
+{% block title %}Login{% endblock %}
+
+{% block extra_css %}
+<style>
+    .login-container {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 50%, #334155 100%);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    /* Efeito de background animado */
+    .login-container::before {
+        content: '';
+        position: absolute;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.15) 0%, transparent 70%);
+        border-radius: 50%;
+        top: -250px;
+        right: -250px;
+        animation: float 8s ease-in-out infinite;
+    }
+    
+    .login-container::after {
+        content: '';
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%);
+        border-radius: 50%;
+        bottom: -200px;
+        left: -200px;
+        animation: float 10s ease-in-out infinite reverse;
+    }
+    
+    @keyframes float {
+        0%, 100% {
+            transform: translate(0, 0) scale(1);
+        }
+        50% {
+            transform: translate(30px, 30px) scale(1.1);
+        }
+    }
+    
+    .login-box {
+        background: white;
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        padding: 48px;
+        width: 100%;
+        max-width: 480px;
+        position: relative;
+        z-index: 1;
+        animation: fadeIn 0.8s ease-out;
+    }
+    
+    .logo-container {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+    
+    .logo-icon {
+        width: 80px;
+        height: 80px;
+        background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 100%);
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        box-shadow: 0 10px 30px rgba(245, 158, 11, 0.3);
+    }
+    
+    .logo-icon i {
+        font-size: 36px;
+        color: white;
+    }
+    
+    .logo-title {
+        font-family: var(--font-display);
+        font-size: 32px;
+        font-weight: 700;
+        color: var(--primary);
+        margin-bottom: 8px;
+    }
+    
+    .logo-subtitle {
+        font-size: 14px;
+        color: var(--text-secondary);
+        font-weight: 400;
+    }
+    
+    .login-form {
+        margin-top: 32px;
+    }
+    
+    .error-message {
+        background: rgba(239, 68, 68, 0.1);
+        border-left: 4px solid var(--danger);
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: var(--danger);
+        font-size: 14px;
+        animation: slideIn 0.3s ease-out;
+    }
+    
+    .submit-btn {
+        width: 100%;
+        padding: 16px;
+        margin-top: 24px;
+        font-size: 16px;
+    }
+    
+    @media (max-width: 768px) {
+        .login-box {
+            padding: 32px 24px;
+            margin: 16px;
+        }
+        
+        .logo-title {
+            font-size: 28px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-box">
+        <div class="logo-container">
+            <div class="logo-icon">
+                <i class="fas fa-graduation-cap"></i>
+            </div>
+            <h1 class="logo-title">PUC Docs</h1>
+            <p class="logo-subtitle">Sistema de Gerenciamento de Documentos Acadêmicos</p>
+        </div>
+        
+        <form class="login-form" id="loginForm">
+            <div id="errorContainer"></div>
+            
+            <div class="input-group">
+                <label class="input-label" for="username">
+                    <i class="fas fa-user"></i> Usuário
+                </label>
+                <input 
+                    type="text" 
+                    id="username" 
+                    name="username" 
+                    class="input-field" 
+                    placeholder="Digite seu usuário"
+                    required
+                    autocomplete="username"
+                >
+            </div>
+            
+            <div class="input-group">
+                <label class="input-label" for="password">
+                    <i class="fas fa-lock"></i> Senha
+                </label>
+                <input 
+                    type="password" 
+                    id="password" 
+                    name="password" 
+                    class="input-field" 
+                    placeholder="Digite sua senha"
+                    required
+                    autocomplete="current-password"
+                >
+            </div>
+            
+            <button type="submit" class="btn btn-accent submit-btn" id="submitBtn">
+                <i class="fas fa-sign-in-alt"></i>
+                <span id="btnText">Entrar</span>
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const loginForm = document.getElementById('loginForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const btnText = document.getElementById('btnText');
+    const errorContainer = document.getElementById('errorContainer');
+    
+    loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        
+        // Limpar erros anteriores
+        errorContainer.innerHTML = '';
+        
+        // Desabilitar botão e mostrar loading
+        submitBtn.disabled = true;
+        btnText.innerHTML = '<span class="spinner"></span> Entrando...';
+        
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        try {
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ username, password })
+            });
+            
+            const data = await response.json();
+            
+            if (data.success) {
+                showNotification('Login realizado com sucesso!', 'success');
+                setTimeout(() => {
+                    window.location.href = '/dashboard';
+                }, 500);
+            } else {
+                throw new Error(data.message || 'Credenciais inválidas');
+            }
+        } catch (error) {
+            errorContainer.innerHTML = `
+                <div class="error-message">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>${error.message}</span>
+                </div>
+            `;
+            
+            submitBtn.disabled = false;
+            btnText.innerHTML = 'Entrar';
+        }
+    });
+</script>
+{% endblock %}
